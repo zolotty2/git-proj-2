@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сапёр</title>
+    <link rel="icon" type="image/png" href="https://w7.pngwing.com/pngs/337/559/png-transparent-minesweeper-computer-icons-bing-maps-video-game-mines-miscellaneous-game-angle-thumbnail.png">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+        #board {
+            display: grid;
+            grid-template-columns: repeat(10, 30px);
+            grid-template-rows: repeat(10, 30px);
+            gap: 1px;
+        }
+        .cell {
+            width: 30px;
+            height: 30px;
+            background-color: #32cd32; /* Светлый цвет */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .cell.open {
+            background-color: #c2b280; /* Цвет, похожий на землю */
+        }
+        .cell.mine {
+            background-color: #ff4500; /* Новый цвет для мин (оранжевый) */
+        }
+        .cell.flag {
+            background-color: #ffa500; /* Новый цвет для флагов (оранжевый) */
+        }
+        #restartButton {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            display: none; /* Скрываем кнопку по умолчанию */
+        }
+    </style>
+</head>
+<body>
+    <div id="board"></div>
+    <button id="restartButton">Перезапустить игру</button>
+    <script>
+        const rows = 10;
+        const cols = 10;
+        const minesCount = 25;
+        const board = [];
+        let gameOver = false;
+        let flagsCount = 0; // Количество установленных флагов
+        const maxFlags = 10; // Максимальное количество флагов
+
+        function initBoard() {
+            for (let r = 0; r < rows; r++) {
+                board[r] = [];
+                for (let c = 0; c < cols; c++) {
+                    board[r][c] = { isOpen: false, isMine: false, neighborMines: 0 };
+                }
+            }
+            placeMines();
+        }
+
+        // Размещение мин
+        function placeMines() {
+                const c = Math.floor(Math.random() * cols);
+                if (!board[r][c].isMine) {
+                    board[r][c].isMine = true;
+                    placedMines++;
+                }
+        function calculateNeighborMines() {
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (board[r][c].isMine) continue;
+                    let count = 0;
+                    for (let i = -1; i <= 1; i++) {
+                        for (let j = -1; j <= 1; j++) {
+                            const nr = r + i;
+                            const nc = c + j;
+                            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && board[nr][nc].isMine) {
+                                count++;
+                            }
+                        }
+                    }
+                    board[r][c].neighborMines = count;
+                }
+            }
+        }
+
+        function openCell(r, c) {
+            if (gameOver || board[r][c].isOpen) return;
+            board[r][c].isOpen = true;
+            const cellElement = document.getElementById(`cell-${r}-${c}`);
+            cellElement.classList.add('open');
+
+            if (board[r][c].isMine) {
+                cellElement.classList.add('mine');
+                alert("Игра окончена! Вы подорвались на мине.");
+                showAllMines(); // Показываем все мины
+                gameOver = true;
+                document.getElementById('restartButton').style.display = 'block'; // Показываем кнопку перезапуска
+                return;
+            }
+
+            if (board[r][c].neighborMines > 0) {
+                cellElement.textContent = board[r][c].neighborMines;
+            } else {
+                // Открыть соседние ячейки
+                for (let i = -1; i <= 1; i++) {
+                    for (let j = -1; j <= 1; j++) {
+                        const nr = r + i;
+                        const nc = c + j;
+                        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                            openCell(nr, nc);
+                        }
+                    }
+                }
+            }
+
+            checkWin(); // Проверяем на победу
+        }
+
+        function showAllMines() {
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (board[r][c].isMine) {
+                        const cellElement = document.getElementById(`cell-${r}-${c}`);
+                        cellElement.classList.add('mine');
+                        cellElement.textContent = '💣'; // Показываем мину
+                    }
+                }
+            }
+        }
+
+        function toggleFlag(r, c) {
+            if (gameOver || board[r][c].isOpen) return;
+            const cellElement = document.getElementById(`cell-${r}-${c}`);
+            
+            if (cellElement.classList.contains('flag')) {
+                cellElement.classList.remove('flag');
+                cellElement.textContent = '';
+                flagsCount--; 
+            }
+        }
+
+            } else {
+                if (flagsCount < maxFlags) { 
+                    cellElement.classList.add('flag');
+                    cellElement.textContent = '🚩';
+                    flagsCount++; 
+                } else {
+                    alert("Достигнуто максимальное количество флагов!");
+                }
+            }
+        }
+
+        function checkWin() {
+            let placedMines = 0;
+            while (placedMines < minesCount) {
+                const r = Math.floor(Math.random() * rows);
+            let openedCells = 0;
+            let totalSafeCells = rows * cols - minesCount; // Общее количество безопасных ячеек
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (board[r][c].isOpen && !board[r][c].isMine) {
+                        openedCells++;
+                    }
+                }
+            }
+
+            if (openedCells === totalSafeCells) {
+                alert("Поздравляем! Вы выиграли!");
+                gameOver = true; // Завершаем игру
+                document.getElementById('restartButton').style.display = 'block'; // Показываем кнопку перезапуска
+            }
+        }
+
+        function createBoard() {
+            const boardElement = document.getElementById('board');
+            // Очищаем старую доску
+            boardElement.innerHTML = '';
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const cellElement = document.createElement('div');
+                    cellElement.classList.add('cell');
+                    cellElement.id = `cell-${r}-${c}`;
+                    cellElement.addEventListener('click', () => openCell(r, c));
+                    cellElement.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        toggleFlag(r, c);
+                    });
+                    // Чередование цветов клеток
+                    if ((r + c) % 2 === 0) {
+                        cellElement.style.backgroundColor = '#32cd32'; // Светлый цвет
+                    } else {
+                        cellElement.style.backgroundColor = '#28a745'; // Более темный цвет
+                    }
+                    boardElement.appendChild(cellElement);
+                }
+            }
+        }
+
+        // Запуск игры
+        function startGame() {
+            initBoard();
+            createBoard();
+            document.getElementById('restartButton').style.display = 'none'; // Скрываем кнопку перезапуска
+            gameOver = false; // Сбрасываем состояние игры
+            flagsCount = 0; // Сбрасываем количество флагов
+        }
+        document.getElementById('restartButton').addEventListener('click', startGame);
+
+        startGame();
+    </script>
+</body>
+</html>
